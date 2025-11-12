@@ -2,16 +2,25 @@
 
 import { sidebarLinks } from "@/constants"
 import { cn } from "@/lib/utils"
+import { SignedIn, SignedOut, useClerk } from "@clerk/nextjs"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { Button } from "./ui/button"
+import { useAudio } from "../providers/AudioProviders"
 
 const LeftSidebar = () => {
     const pathname = usePathname()
     const rutaActual = useRouter()
 
+    const { signOut } = useClerk()
+
+    const { audio } = useAudio();
+
     return (
-        <section className='left_sidebar'>
+        <section className={cn("left_sidebar h-[calc(100vh-5px)]", {
+            "h-[calc(100vh-140px)]": audio?.audioUrl,
+        })}>
             <nav className="flex flex-col gap-6">
                 <Link href="/" className="flex items-center gap-1 pb-10 max-lg:justify-centers cursor-pointer ">
                     <Image src={'/icons/logo.svg'} alt="Logo-web" width={23} height={27} />
@@ -29,6 +38,20 @@ const LeftSidebar = () => {
                 })
                 }
             </nav>
+            <SignedOut>
+                <div className="flex-center w-full pb-14 max-lg:px-4 lg:pr-8">
+                    <Button className="text-16 w-full bg-orange-1 font-extrabold">
+                        <Link href={'/sign-in'}>Sign -in</Link>
+                    </Button>
+                </div>
+            </SignedOut>
+            <SignedIn>
+                <div className="flex-center w-full pb-14 max-lg:px-4 lg:pr-8">
+                    <Button className="text-16 w-full bg-orange-1 font-extrabold" onClick={() => signOut(() => rutaActual.push('/'))}>
+                        Salir
+                    </Button>
+                </div>
+            </SignedIn>
         </section>
     )
 }

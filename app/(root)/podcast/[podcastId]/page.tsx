@@ -5,13 +5,19 @@ import PodcastDetailPlayer from "@/app/components/PodcastDetailPlayer"
 import SpinnerLoader from "@/app/components/SpinnerLoader"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
+import { useUser } from "@clerk/nextjs"
 import { useQuery } from "convex/react"
 import Image from "next/image"
 
 const PagePodcastId = ({ params }: { params: { podcastId: Id<'podcasts'> } }) => {
     const podcastData = useQuery(api.podcasts.getPodcastById, { podcastId: params.podcastId })
+    const { user } = useUser()
 
     const podcastSimilares = useQuery(api.podcasts.getPodcastByVoiceType, { podcastId: params.podcastId })
+
+    const isOwner = user?.id === podcastData?.authorId
+
+
 
     if (!podcastSimilares || !podcastData) return <SpinnerLoader />
 
@@ -24,7 +30,7 @@ const PagePodcastId = ({ params }: { params: { podcastId: Id<'podcasts'> } }) =>
                     <h2 className="text-16 font-bold text-white-1">{podcastData?.views}</h2>
                 </figure>
             </header>
-            <PodcastDetailPlayer />
+            <PodcastDetailPlayer isOwner={isOwner} {...podcastData} podcastId={podcastData._id} />
             <p className="text-white-2 text-16 pb-8 pt-[45px] font-medium max-md:text-center">{podcastData?.podcastDescription}</p>
 
             <div className="flex flex-col gap-8">
@@ -49,13 +55,13 @@ const PagePodcastId = ({ params }: { params: { podcastId: Id<'podcasts'> } }) =>
                         ))}
                     </div>
                 ) : (
-                    <>
+                    <div>
                         <EmptyState
                             title="No hay podcasts similares"
-                            buttonLink='/discover'
+                            buttonLink='/descubre'
                             buttonText='Descubre más podcasts'
                         />
-                    </>
+                    </div>
                 )}
             </section>
         </section>

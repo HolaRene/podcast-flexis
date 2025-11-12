@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from '@clerk/nextjs'
 import ConvexClientProvider from "./providers/ConvexProviderWithClerk";
+import AudioProvider from "./providers/AudioProviders";
+// app/layout.js o pages/_app.js
+import { Alice } from 'next/font/google'
 
-const inter = Inter({ subsets: ["latin"] });
+// Si la fuente está en Google Fonts
+const playwrite = Alice({
+  subsets: ['latin'],
+  weight: ['400'], // o los pesos disponibles
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: "PodCastr",
@@ -21,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body className={playwrite.className}>
         <ClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY as string} appearance={{
           layout: {
             socialButtonsVariant: 'iconButton',
@@ -37,7 +44,9 @@ export default function RootLayout({
           }
         }}>
           <ConvexClientProvider>
-            {children}
+            <AudioProvider>
+              {children}
+            </AudioProvider>
           </ConvexClientProvider>
         </ClerkProvider>
       </body>

@@ -110,6 +110,7 @@ export const getPodcastBySearch = query({
       return await ctx.db.query("podcasts").order("desc").collect();
     }
 
+    // Intentar búsqueda por autor primero
     const authorSearch = await ctx.db
       .query("podcasts")
       .withSearchIndex("search_author", (q) => q.search("author", args.search))
@@ -119,22 +120,20 @@ export const getPodcastBySearch = query({
       return authorSearch;
     }
 
+    // Intentar búsqueda por título
     const titleSearch = await ctx.db
       .query("podcasts")
-      .withSearchIndex("search_title", (q) =>
-        q.search("podcastTitle", args.search)
-      )
+      .withSearchIndex("search_title", (q) => q.search("podcastTitle", args.search))
       .take(10);
 
     if (titleSearch.length > 0) {
       return titleSearch;
     }
 
+    // Finalmente, búsqueda por descripción
     return await ctx.db
       .query("podcasts")
-      .withSearchIndex("search_body", (q) =>
-        q.search("podcastDescription" || "podcastTitle", args.search)
-      )
+      .withSearchIndex("search_body", (q) => q.search("podcastDescription", args.search))
       .take(10);
   },
 });

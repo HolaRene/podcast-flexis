@@ -7,8 +7,8 @@ export const sidebarLinks = [
                     },
                     {
                       imgURL: "/icons/discover.svg",
-                      ruta: "/discover",
-                      texto: "Discover",
+                      ruta: "/descubre",
+                      texto: "Descubre",
                     },
                     {
                         ruta: '/create-podcast',

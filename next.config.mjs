@@ -10,6 +10,10 @@ remotePatterns:[
     {
         protocol:'https',
         hostname: 'bright-kangaroo-454.convex.cloud'
+    },
+    {
+        protocol:'https',
+        hostname: 'img.clerk.com'
     }
     ]
 }
